@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesapal Ledger - Custom RDBMS</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="glass-container">
+        <header>
+            <h1>Pesapal <span class="accent">Micro-Ledger</span></h1>
+            <p>Powered by a custom-built Go RDBMS</p>
+        </header>
+
+        <section class="card">
+            <h2>Add New Transaction</h2>
+            <div class="form-group">
+                <input type="number" id="id" placeholder="Transaction ID (uint64)">
+                <input type="text" id="name" placeholder="User Name">
+                <input type="number" id="balance" placeholder="Amount (KES)">
+                <button onclick="addTransaction()">Submit to RDBMS</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Search Records</h2>
+            <div class="search-group">
+                <input type="number" id="search-id" placeholder="Enter ID to lookup">
+                <button onclick="searchTransaction()">Query Index</button>
+            </div>
+            <div id="search-result" class="result-area"></div>
+        </section>
+
+        <section class="card">
+            <h2>Recent Activities</h2>
+            <div class="activity-list" id="activity-list">
+                <div class="activity-item">Initial Ledger Loaded...</div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        async function addTransaction() {
+            const body = {
+                id: parseInt(document.getElementById('id').value),
+                name: document.getElementById('name').value,
+                balance: parseInt(document.getElementById('balance').value)
+            };
+            const res = await fetch('/api/user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (res.ok) {
+                alert('Success: Written to B-Tree Index & Slotted Page!');
+                const list = document.getElementById('activity-list');
+                const div = document.createElement('div');
+                div.className = 'activity-item';
+                div.textContent = `Added: ${body.name} (ID: ${body.id})`;
+                list.prepend(div);
+            } else {
+                alert('Error: ' + await res.text());
+            }
+        }
+
+        async function searchTransaction() {
+            const id = document.getElementById('search-id').value;
+            const res = await fetch(`/api/user?id=${id}`);
+            const resultDiv = document.getElementById('search-result');
+            if (res.ok) {
+                const data = await res.json();
+                resultDiv.innerHTML = `
+                    <div class="success-box">
+                        <strong>Found:</strong> Name: ${data[1]} | Balance: KES ${data[2]}
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `<div class="error-box">Record not found in RDBMS</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
