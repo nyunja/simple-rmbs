@@ -35,7 +35,7 @@ func handleUser(w http.ResponseWriter, r *http.Request) {
 		id, _ := strconv.ParseUint(idStr, 10, 64)
 		row, err := usersTable.SelectByID(id)
 		if err != nil {
-			http.Error(w, err.Error(), 404)
+			http.Error(w, "Record not found in RDBMS", 404)
 			return
 		}
 		json.NewEncoder(w).Encode(row)
@@ -46,9 +46,15 @@ func handleUser(w http.ResponseWriter, r *http.Request) {
 			Balance int    `json:"balance"`
 		}
 		json.NewDecoder(r.Body).Decode(&body)
+		
+		if body.Balance < 0 {
+			http.Error(w, "Invalid transaction: Balance cannot be negative", 400)
+			return
+		}
+		
 		err := usersTable.Insert([]interface{}{body.ID, body.Name, body.Balance})
 		if err != nil {
-			http.Error(w, err.Error(), 500)
+			http.Error(w, "Internal Server Error: Failed to write to storage", 500)
 			return
 		}
 		w.WriteHeader(201)

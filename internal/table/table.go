@@ -45,18 +45,22 @@ func NewTable(name string, cols []Column, bpm *storage.BufferPoolManager) (*Tabl
 }
 
 func (t *Table) Insert(values []interface{}) error {
-	// For simplicity, we assume the first column is uint64 ID (Primary Key)
-	if len(values) == 0 {
-		return fmt.Errorf("no values provided")
+	// 1. Schema Validation (Column Count)
+	if len(values) != len(t.Metadata.Columns) {
+		return fmt.Errorf("schema mismatch: expected %d columns, got %d", len(t.Metadata.Columns), len(values))
 	}
 
+	// For simplicity, we assume the first column is uint64 ID (Primary Key)
 	id, ok := values[0].(uint64)
 	if !ok {
 		return fmt.Errorf("primary key must be uint64")
 	}
 
-	// Serialize the whole row into bytes using JSON for simplicity in this challenge version
+	// 2. Row Size Guard (Preventing Page Overflow)
 	rowBytes, _ := json.Marshal(values)
+	if len(rowBytes) > 2048 {
+		return fmt.Errorf("row size too large (%d bytes, max 2048)", len(rowBytes))
+	}
 
 	// Ideally we'd use a separate Pager to store the actual data and the B-Tree just stores pointers.
 	// For this challenge, we'll store the data in the B-Tree directly if it fits.

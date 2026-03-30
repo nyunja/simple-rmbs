@@ -4,12 +4,14 @@ import (
 	"encoding/binary"
 	"fmt"
 	"simple-rdbms/internal/storage"
+	"sync"
 )
 
 // BPlusTree represents a persistent B+ Tree index.
 type BPlusTree struct {
 	bpm    *storage.BufferPoolManager
 	rootID uint32
+	mu     sync.RWMutex
 }
 
 const (
@@ -101,6 +103,15 @@ func (t *BPlusTree) CreateRoot() (uint32, error) {
 }
 
 func (t *BPlusTree) Insert(key uint64, val uint64) error {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+
+	// Check for duplicate key
+	existing, _ := t.searchInternal(key)
+	if existing != 0 {
+		return fmt.Errorf("duplicate key error: %d", key)
+	}
+
 	currID := t.rootID
 	for {
 		frame, err := t.bpm.FetchPage(currID)
@@ -202,6 +213,12 @@ func (t *BPlusTree) splitRoot(oldRoot *Node, newKey uint64, newVal uint64) (uint
 }
 
 func (t *BPlusTree) Search(key uint64) (uint64, error) {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	return t.searchInternal(key)
+}
+
+func (t *BPlusTree) searchInternal(key uint64) (uint64, error) {
 	currID := t.rootID
 	for {
 		frame, err := t.bpm.FetchPage(currID)
@@ -239,6 +256,9 @@ func (t *BPlusTree) Search(key uint64) (uint64, error) {
 }
 
 func (t *BPlusTree) RangeSearch(startKey uint64, endKey uint64) ([]uint64, error) {
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+
 	currID := t.rootID
 	var results []uint64
 

@@ -71,13 +71,20 @@
             const resultDiv = document.getElementById('search-result');
             if (res.ok) {
                 const data = await res.json();
-                resultDiv.innerHTML = `
-                    <div class="success-box">
-                        <strong>Found:</strong> Name: ${data[1]} | Balance: KES ${data[2]}
-                    </div>
-                `;
+                resultDiv.innerHTML = '';
+                const successBox = document.createElement('div');
+                successBox.className = 'success-box';
+                const strong = document.createElement('strong');
+                strong.textContent = 'Found: ';
+                successBox.appendChild(strong);
+                successBox.append(`Name: ${data[1]} | Balance: KES ${data[2]}`);
+                resultDiv.appendChild(successBox);
             } else {
-                resultDiv.innerHTML = `<div class="error-box">Record not found in RDBMS</div>`;
+                resultDiv.innerHTML = '';
+                const errorBox = document.createElement('div');
+                errorBox.className = 'error-box';
+                errorBox.textContent = 'Record not found in RDBMS';
+                resultDiv.appendChild(errorBox);
             }
         }
     </script>
