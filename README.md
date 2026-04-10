@@ -1,6 +1,6 @@
 # Simple-RDBMS & Micro-payment Ledger
 
-This project is an entry for the **Pesapal Junior Dev Challenge '26**. It features a custom-built Relational Database Management System (RDBMS) implemented from scratch in Go, demonstrated through a micro-payment ledger application.
+This project features a custom-built Relational Database Management System (RDBMS) implemented from scratch in Go, demonstrated through a micro-payment ledger application.
 
 ## High-Level Architecture
 
@@ -43,9 +43,3 @@ Run the comprehensive test suite:
 ```bash
 go test ./...
 ```
-
-## Attribution
-This project was built for educational and challenge purposes. Key architectural concepts were inspired by:
-- Edward Sciore's *"Database Design and Implementation"* (SimpleDB concept).
-- CMU's *15-445/645 - Database Systems* (BusTub/SamehadaDB inspiration).
-- *Let's Build a Simple Database* (cstack's tutorial).

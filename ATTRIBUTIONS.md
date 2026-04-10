@@ -1,7 +1,5 @@
 # Attributions and Resources
 
-This project is part of the **Pesapal Junior Dev Challenge '26**. Per the challenge requirements, I am providing credit to the resources used for inspiration and reference.
-
 ## Primary References
 
 - **"Let's Build a Simple Database"** ([cstack/db-tutorial](https://cstack.github.io/db_tutorial/)): This C-based tutorial provided the core mental model for fixed-size pages and the Pager abstraction. I adapted this logic for **Go**.
